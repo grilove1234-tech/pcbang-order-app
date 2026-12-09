@@ -7,7 +7,7 @@
 - 프런트엔드: HTML, CSS, JavaScript, React, Vite (`ui/`)
 - 백엔드: Node.js, Express (`server/`)
 - 데이터베이스: PostgreSQL
-- 배포: GitHub, Render (기존 커피 앱과 별도 서비스/DB)
+- 배포: GitHub, Render (기존 커피 앱과 별도 웹 서비스, PostgreSQL ggzone 전용 스키마)
 
 ## 3. 주문 화면
 좌석 번호(1~100)를 입력하고, 음식 이미지·설명·가격·재고가 표시된 3열 메뉴 카드에서 옵션 및 수량을 선택한다. 동일 메뉴/옵션은 장바구니에서 합산한다. 수량 변경·삭제·금액 자동 계산을 제공한다. 좌석 번호 또는 수량이 올바르지 않으면 주문을 거절한다.
@@ -24,6 +24,7 @@
 총 주문·주문 접수·제조 중·제조 완료의 4개 지표, 재고 증가/감소, 품절(0개)·주의(1~4개)·정상(5개 이상) 표시, 최신 주문 우선 정렬. 각 주문의 번호·좌석·시간·메뉴·옵션·수량·총액과 제조 시작/완료 버튼을 표시한다. 화면은 5초 간격으로 정보를 갱신한다.
 
 ## 5. 데이터 모델
+공유 PostgreSQL 인스턴스 내 ggzone 스키마로 테이블을 분리하며 기존 COZY public 테이블은 변경하지 않는다. 동일 자격증명 사용으로 보안 격리는 제공하지 않는다. Express가 Vite 빌드 결과를 함께 제공한다.
 - menus: id, name, description, price, image_url, stock_quantity
 - options: id, menu_id, name, price
 - orders: id, created_at, status, total, seat_number (1~100)
