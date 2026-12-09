@@ -1,0 +1,7 @@
+// Offline adapter: same UI and domain checks, browser-only persistence.
+export function createDemoApi(seed,domain){
+ const key='ggzone-assignment-v1';let fallback={menus:seed,orders:[],next:1};
+ const load=()=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+ const save=s=>{fallback=s;try{localStorage.setItem(key,JSON.stringify(s))}catch{}};
+ return async(path,method='GET',body)=>{const s=load();if(method==='GET'&&path==='/api/menus')return s.menus;if(method==='GET'&&path==='/api/orders')return [...s.orders].reverse();if(method==='POST'&&path==='/api/orders'){domain.validateSeat(body.seat_number);const {lines,total,used}=domain.priceOrder(body.items,s.menus);for(const [id,n] of used)s.menus.find(m=>m.id===id).stock_quantity-=n;const order={id:s.next++,seat_number:body.seat_number,created_at:new Date().toISOString(),status:'주문 접수',total,items:lines};s.orders.push(order);save(s);return order;}let match=path.match(/^\/api\/menus\/(\d+)\/stock$/);if(match&&method==='PATCH'){const m=s.menus.find(x=>x.id===Number(match[1]));domain.checkDelta(body.delta);if(!m||m.stock_quantity+body.delta<0)throw Error('재고 범위를 벗어났습니다.');m.stock_quantity+=body.delta;save(s);return m;}match=path.match(/^\/api\/orders\/(\d+)\/status$/);if(match&&method==='PATCH'){const o=s.orders.find(x=>x.id===Number(match[1]));if(!o)throw Error('주문을 찾을 수 없습니다.');domain.checkTransition(o.status,body.status);o.status=body.status;save(s);return o;}throw Error('잘못된 요청입니다.');};
+}
